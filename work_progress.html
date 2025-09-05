@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Track Work Progress</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Playfair Display;
+    }
+    body {
+      background-color: #f4fff0;
+      padding: 20px;
+    }
+    h1 {
+      text-align: center;
+      color: #2e7d32;
+      margin-bottom: 20px;
+    }
+    .container {
+      max-width: 800px;
+      margin: auto;
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.2);
+    }
+    .issue {
+      border-bottom: 1px solid #ddd;
+      padding: 15px;
+    }
+    .issue h3 {
+      color: #1b5e20;
+    }
+    .status {
+      font-weight: bold;
+      color: #ff9800;
+    }
+    .resolved {
+      color: green;
+    }
+    .update-btn {
+      background: #4CAF50;
+      color: white;
+      border: none;
+      padding: 8px;
+      border-radius: 5px;
+      cursor: pointer;
+      margin-top: 5px;
+    }
+    .update-btn:hover {
+      background: #388e3c;
+    }
+    select {
+      width: 100%;
+      padding: 8px;
+      margin-top: 5px;
+      border-radius: 5px;
+      border: 1px solid #4CAF50;
+    }
+    .back-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #4CAF50;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 5px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 20px;
+      width: fit-content;
+    }
+    .back-btn:hover {
+      background: #388e3c;
+    }
+    .back-btn svg {
+      margin-right: 8px;
+    }
+    .back-container {
+      display: flex;
+      justify-content: center;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+  <h1>📊 Track Work Progress</h1>
+
+  <div class="container" id="progressContainer">
+    <p>Loading assigned work...</p>
+  </div>
+
+  <div class="back-container">
+    <button class="back-btn" onclick="goBack()">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M15 6L9 12L15 18" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      Back to Dashboard
+    </button>
+  </div>
+
+  <script type="module">
+    // Firebase configuration
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getFirestore,
+      collection,
+      getDocs,
+      updateDoc,
+      doc,
+      query,
+      where
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBLCMX6K9QTTVKwGxWEsLLQHsQ7xRsct4w",
+      authDomain: "greenhands-24b5d.firebaseapp.com",
+      projectId: "greenhands-24b5d",
+      storageBucket: "greenhands-24b5d.appspot.com",
+      messagingSenderId: "177020285871",
+      appId: "1:177020285871:web:30d2e4c394ed2e437cf55a"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    async function loadProgress() {
+      const progressContainer = document.getElementById("progressContainer");
+      progressContainer.innerHTML = "<p>Loading assigned work...</p>";
+
+      const q = query(collection(db, "issues"), where("status", "in", ["Assigned", "In Progress"]));
+      const querySnapshot = await getDocs(q);
+
+      if (querySnapshot.empty) {
+        progressContainer.innerHTML = "<p>No work is currently assigned.</p>";
+        return;
+      }
+
+      progressContainer.innerHTML = "";
+      let index = 0;
+      querySnapshot.forEach((docSnap) => {
+        const issue = docSnap.data();
+        const id = docSnap.id;
+
+        const issueElement = document.createElement("div");
+        issueElement.classList.add("issue");
+        issueElement.innerHTML = `
+          <h3>🔹 ${issue.title}</h3>
+          <p><strong>Department:</strong> ${issue.assignedDepartment || 'N/A'}</p>
+          <p><strong>Status:</strong> <span class="status">${issue.status}</span></p>
+          <label for="status-${index}">Update Status:</label>
+          <select id="status-${index}">
+              <option value="In Progress" ${issue.status === "In Progress" ? "selected" : ""}>In Progress</option>
+              <option value="Resolved" ${issue.status === "Resolved" ? "selected" : ""}>Resolved</option>
+          </select>
+          <button class="update-btn" onclick="updateStatus('${id}', 'status-${index}')">Update</button>
+        `;
+
+        progressContainer.appendChild(issueElement);
+        index++;
+      });
+    }
+
+    window.updateStatus = async function (docId, selectId) {
+      const newStatus = document.getElementById(selectId).value;
+      const issueRef = doc(db, "issues", docId);
+      await updateDoc(issueRef, {
+        status: newStatus
+      });
+      loadProgress();
+    };
+
+    function goBack() {
+      window.location.href = "munci_features.html";
+    }
+
+    window.goBack = goBack;
+    window.onload = loadProgress;
+  </script>
+</body>
+</html>

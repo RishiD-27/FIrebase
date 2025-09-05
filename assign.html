@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Assign Work to Departments</title>
+  <style>
+    /* [CSS remains unchanged from your version] */
+    /* You can keep your existing CSS styling as it is */
+  </style>
+</head>
+<body>
+
+  <h1>📋 Assign Work to Departments</h1>
+
+  <div class="container" id="assignContainer">
+    <p>Loading issues...</p>
+  </div>
+
+  <div class="back-container">
+    <button class="back-btn" onclick="goBack()">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none"
+        xmlns="http://www.w3.org/2000/svg">
+        <path d="M15 6L9 12L15 18" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      Back to Dashboard
+    </button>
+  </div>
+
+  <!-- Firebase SDKs -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getFirestore, collection, getDocs, updateDoc, doc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    // Your Firebase config
+    const firebaseConfig = {
+      apiKey: "AIzaSyBLCMX6K9QTTVKwGxWEsLLQHsQ7xRsct4w",
+      authDomain: "greenhands-24b5d.firebaseapp.com",
+      projectId: "greenhands-24b5d",
+      storageBucket: "greenhands-24b5d.appspot.com",
+      messagingSenderId: "177020285871",
+      appId: "1:177020285871:web:30d2e4c394ed2e437cf55a"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    async function loadIssues() {
+      const assignContainer = document.getElementById("assignContainer");
+      assignContainer.innerHTML = "<p>Loading issues...</p>";
+
+      const querySnapshot = await getDocs(collection(db, "public_issues"));
+
+      let content = "";
+      querySnapshot.forEach((docSnap, index) => {
+        const issue = docSnap.data();
+        if (issue.status !== "Assigned" && issue.status !== "Resolved") {
+          content += `
+            <div class="issue">
+              <h3>🔹 ${issue.title}</h3>
+              <p>${issue.description}</p>
+              <p><strong>Status:</strong> <span class="status">${issue.status}</span></p>
+              <label for="department-${docSnap.id}">Assign to Department:</label>
+              <select id="department-${docSnap.id}">
+                <option value="Sanitation">Sanitation</option>
+                <option value="Road Maintenance">Road Maintenance</option>
+                <option value="Water Supply">Water Supply</option>
+                <option value="Electricity Board">Electricity Board</option>
+              </select>
+              <button class="assign-btn" onclick="assignWork('${docSnap.id}')">Assign Work</button>
+            </div>
+          `;
+        }
+      });
+
+      assignContainer.innerHTML = content || "<p>No issues available for assignment.</p>";
+    }
+
+    async function assignWork(docId) {
+      const department = document.getElementById(`department-${docId}`).value;
+      if (!department) {
+        alert("Please select a department.");
+        return;
+      }
+
+      const issueRef = doc(db, "public_issues", docId);
+      await updateDoc(issueRef, {
+        status: "Assigned",
+        assignedDepartment: department
+      });
+
+      alert("Issue assigned to " + department + " department.");
+      loadIssues();
+    }
+
+    function goBack() {
+      window.location.href = "munci_features.html";
+    }
+
+    window.assignWork = assignWork;
+    window.onload = loadIssues;
+  </script>
+</body>
+</html>

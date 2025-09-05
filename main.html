@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Green Hands</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family:Playfair Display;
+            color: aliceblue;
+        }
+        body {
+            background-color: #f0ffe6;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 30px;
+            background-color:#065f15;
+        }
+        .header img {
+            width: 30px;
+           align-items: end ;
+        }
+        .header nav a {
+            margin: 0 15px;
+            text-decoration: none;
+            color:white;
+            font-weight: bold;
+        }
+        .main {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 50px;
+            height: 100%;
+        }
+        .main h1 {
+            color:#065f15;
+            font-size: 100px;
+        }
+        .button {
+            margin-top: 20px;
+            display: inline-block;
+            background-color: #4CAF50;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 25px;
+            text-decoration: none;
+            font-size: 18px;
+            font-weight: bold;
+            align-items: center;
+        }
+        .button:hover {
+            background-color: #45a049;
+            
+        }
+        .image-container {
+            position: relative;
+            width: 250px;
+            height: 250px;
+            border-radius: 70%;
+            background-color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 10px solid #065f15;
+        }
+        .image-container img {
+            width: 65%;
+        }
+        
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div>
+            <img src="https://cdn.glitch.global/72840485-b170-4921-9538-4f264a243571/WhatsApp%20Image%202025-01-26%20at%2018.38.02_aac0eebb.jpg?v=1740732705397" alt="Logo">
+           <span align="margin-top">Join us in making the world greener and cleaner</span>
+        </div>
+        <nav>
+            <a href="http://127.0.0.1:5500/main.html">Home</a>
+            <a href="http://127.0.0.1:5500/about.html">About Us</a>
+            <a href="http://127.0.0.1:5500/help.html">Help</a>
+        </nav>
+    </header>
+    <section class="main">
+        <div>
+            <pre>
+            <h1>      GREEN <br>            HANDS</h1>
+        
+        <a href="http://127.0.0.1:5500/login.html" class="button" align="center">Get Started →   </a>
+        </pre>
+        </div>
+        <div class="image-container">
+            <img src="https://cdn.glitch.global/72840485-b170-4921-9538-4f264a243571/WhatsApp%20Image%202025-01-26%20at%2018.38.02_aac0eebb.jpg?v=1740732705397" alt="Green Hands">
+        </div>
+    </section>
+</body>
+</html>

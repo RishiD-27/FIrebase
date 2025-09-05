@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Raise a Problem</title>
+
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-storage-compat.js"></script>
+
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: Playfair Display; }
+    body {
+      background: url('https://source.unsplash.com/1600x900/?city,problem') no-repeat center center/cover;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+    .container {
+      background: rgba(255, 255, 255, 0.95);
+      padding: 30px;
+      border-radius: 10px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+      max-width: 500px;
+      width: 90%;
+      text-align: center;
+    }
+    h2 { color: #065f15; margin-bottom: 20px; }
+    .input-box { margin-bottom: 15px; text-align: left; }
+    label { font-weight: bold; margin-bottom: 5px; display: block; }
+    input, textarea {
+      width: 100%; padding: 10px;
+      border: 1px solid #065f15;
+      border-radius: 5px;
+      font-size: 16px;
+    }
+    input[type="file"] {
+      padding: 5px;
+    }
+    button {
+      background: #4CAF50;
+      color: white;
+      padding: 12px;
+      width: 100%;
+      border: none;
+      border-radius: 5px;
+      font-size: 16px;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+    button:hover {
+      background: #388E3C;
+    }
+    #preview {
+      margin-top: 10px;
+      display: none;
+      max-width: 100%;
+      border-radius: 5px;
+    }
+    #map {
+      height: 200px;
+      margin-top: 10px;
+      display: none;
+      border-radius: 5px;
+    }
+    .popup {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: #4CAF50;
+  color: white;
+  font-size: 20px;
+  width: 160px;
+  height: 160px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-radius: 50%;
+  opacity: 0;
+  z-index: 999;
+  transition: opacity 0.4s ease;
+  pointer-events: none;
+}
+    
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Raise a Public Issue</h2>
+
+    <div class="input-box">
+      <label for="description">Problem Description:</label>
+      <textarea id="description" rows="4" placeholder="Describe the problem..." required></textarea>
+    </div>
+
+    <div class="input-box">
+      <label for="imageUpload">Upload an Image (camera or file):</label>
+      <input type="file" id="imageUpload" accept="image/*" capture="environment" onchange="previewImage()">
+      <img id="preview" alt="Image Preview">
+    </div>
+
+    <div class="input-box">
+      <label>Current Location:</label>
+      <p id="locationText">Fetching location...</p>
+      <div id="map"></div>
+    </div>
+
+    <button onclick="submitProblem()">Submit Problem</button>
+  </div>
+
+  <div id="popup" class="popup">Issue Raised!</div>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyBLCMX6K9QTTVKwGxWEsLLQHsQ7xRsct4w",
+      authDomain: "greenhands-24b5d.firebaseapp.com",
+      projectId: "greenhands-24b5d",
+      storageBucket: "greenhands-24b5d.appspot.com",
+      messagingSenderId: "177020285871",
+      appId: "1:177020285871:web:30d2e4c394ed2e437cf55a"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+    const storage = firebase.storage();
+
+    let latitude = null, longitude = null;
+
+    window.onload = () => {
+      auth.onAuthStateChanged(user => {
+        if (!user) {
+          alert("Please login first.");
+          window.location.href = "login.html";
+        }
+      });
+      getLocation();
+    };
+
+    function getLocation() {
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(showPosition, showError);
+      } else {
+        document.getElementById("locationText").innerText = "Geolocation not supported.";
+      }
+    }
+
+    function showPosition(position) {
+      latitude = position.coords.latitude;
+      longitude = position.coords.longitude;
+      document.getElementById("locationText").innerText = `📍 Location: ${latitude}, ${longitude}`;
+      showMap(latitude, longitude);
+    }
+
+    function showError() {
+      document.getElementById("locationText").innerText = "⚠️ Location access denied.";
+    }
+
+    function showMap(lat, lon) {
+      const mapDiv = document.getElementById("map");
+      mapDiv.style.display = "block";
+      mapDiv.innerHTML = `<iframe width="100%" height="100%" frameborder="0" style="border-radius:5px;" src="https://www.google.com/maps?q=${lat},${lon}&output=embed"></iframe>`;
+    }
+
+    function previewImage() {
+      const file = document.getElementById("imageUpload").files[0];
+      const preview = document.getElementById("preview");
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = e => {
+          preview.src = e.target.result;
+          preview.style.display = "block";
+        };
+        reader.readAsDataURL(file);
+      } else {
+        preview.style.display = "none";
+      }
+    }
+
+    function showPopup() {
+      const popup = document.getElementById("popup");
+      popup.style.opacity = "1";
+      setTimeout(() => {
+        popup.style.opacity = "0";
+      }, 2500);
+    }
+
+    async function submitProblem() {
+      const user = firebase.auth().currentUser;
+      if (!user) {
+        alert("Please login to raise an issue.");
+        return;
+      }
+
+      const description = document.getElementById("description").value.trim();
+      const file = document.getElementById("imageUpload").files[0];
+
+      if (!description) {
+        alert("Please enter the problem description.");
+        return;
+      }
+
+      let imageUrl = "";
+      if (file) {
+        const filename = `issue_images/${Date.now()}_${file.name}`;
+        const storageRef = storage.ref(filename);
+        const snapshot = await storageRef.put(file);
+        imageUrl = await snapshot.ref.getDownloadURL();
+      }
+
+      await db.collection("issues").add({
+        uid: user.uid,
+        email: user.email,
+        description,
+        imageUrl,
+        latitude,
+        longitude,
+        timestamp: firebase.firestore.FieldValue.serverTimestamp()
+      });
+
+      showPopup();
+      setTimeout(() => {
+        window.location.href = "public_features.html";
+      }, 2500);
+    }
+  </script>
+</body>
+</html>

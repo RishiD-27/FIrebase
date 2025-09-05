@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login Page</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Playfair Display;
+      color: #065f15;
+    }
+    body {
+      background-color: #f0ffe6;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
+    .header {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px 30px;
+      background-color: #065f15;
+    }
+    .header img {
+      width: 30px;
+    }
+    .header nav a {
+      margin: 0 15px;
+      text-decoration: none;
+      color: white;
+      font-weight: bold;
+    }
+    .header div span {
+      color: white;
+      font-size: 20px;
+      font-weight: bold;
+      margin-left: 10px;
+    }
+    .container {
+      padding-top: 50px;
+    }
+    header, h1 {
+      color: white;
+      background-color: #065f15;
+      padding: 10px 10px;
+    }
+    .login-options {
+      display: flex;
+      justify-content: center;
+      gap: 50px;
+      margin-top: 30px;
+    }
+    .option {
+      background: white;
+      border-radius: 10px;
+      padding: 40px;
+      width: 300px;
+      text-align: center;
+      box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.1);
+      border: 2px solid #C0E60D;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .option img {
+      width: 250px;
+      height: 250px;
+      border-radius: 10px;
+    }
+    .option button {
+      background-color: #056516;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      font-size: 16px;
+      border-radius: 5px;
+      margin-top: 20px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div>
+      <img src="https://cdn.glitch.global/72840485-b170-4921-9538-4f264a243571/WhatsApp%20Image%202025-01-26%20at%2018.38.02_aac0eebb.jpg?v=1740732705397" alt="Logo">
+      <span>GREEN HANDS</span>
+    </div>
+    <nav>
+      <a href="main.html">Home</a>
+      <a href="about.html">About Us</a>
+      <a href="help.html">Help</a>
+    </nav>
+  </header>
+
+  <header>
+    <h1>Login as:</h1>
+  </header>
+
+  <div class="login-options">
+    <div class="option">
+      <img src="https://cdn.glitch.global/26fc0e88-903f-4710-ad02-458a8f850f06/public.jpg?v=1740740067997" alt="Public User">
+      <button onclick="location.href='public_login.html'">Public</button>
+    </div>
+    <div class="option">
+      <img src="https://cdn.glitch.global/0bfa4812-e8d2-4cb8-a5f7-7a8ae8b0ed91/pic.jpg?v=1740818303640" alt="Municipality Worker">
+      <button onclick="location.href='muncilog.html'">Municipality</button>
+    </div>
+  </div>
+
+  <!-- Firebase SDKs -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js"></script>
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyBLCMX6K9QTTVKwGxWEsLLQHsQ7xRsct4w",
+      authDomain: "greenhands-24b5d.firebaseapp.com",
+      projectId: "greenhands-24b5d",
+      storageBucket: "greenhands-24b5d.firebasestorage.app",
+      messagingSenderId: "177020285871",
+      appId: "1:177020285871:web:30d2e4c394ed2e437cf55a"
+    };
+
+    // Initialize Firebase
+    firebase.initializeApp(firebaseConfig);
+  </script>
+</body>
+</html>

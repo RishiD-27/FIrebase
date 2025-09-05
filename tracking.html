@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Track Issue Progress</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Playfair Display;
+    }
+    body {
+      background-color: #f0ffe6;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      height: 100vh;
+      padding: 20px;
+    }
+    h2 {
+      color: #065f15;
+      margin-bottom: 20px;
+    }
+    .container {
+      background: white;
+      padding: 20px;
+      box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.1);
+      border-radius: 10px;
+      width: 90%;
+      max-width: 600px;
+      text-align: center;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+    }
+    th, td {
+      border: 1px solid #065f15;
+      padding: 10px;
+      text-align: left;
+    }
+    th {
+      background-color: #4CAF50;
+      color: white;
+    }
+    .status {
+      font-weight: bold;
+      padding: 5px 10px;
+      border-radius: 5px;
+      display: inline-block;
+    }
+    .pending { background-color: yellow; color: black; }
+    .in-progress { background-color: blue; color: white; }
+    .resolved { background-color: green; color: white; }
+    button {
+      background-color: #4CAF50;
+      color: white;
+      border: none;
+      padding: 10px;
+      width: 100%;
+      font-size: 16px;
+      cursor: pointer;
+      border-radius: 5px;
+      margin-top: 10px;
+    }
+    button:hover {
+      background-color: #388E3C;
+    }
+  </style>
+</head>
+<body>
+
+  <h2>Your Issue Progress</h2>
+  <div class="container">
+    <table>
+      <thead>
+        <tr>
+          <th>Issue</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody id="issuesTable">
+        <!-- Issues will be populated here dynamically -->
+      </tbody>
+    </table>
+    <button onclick="goBack()">Back</button>
+  </div>
+
+  <!-- Firebase SDKs -->
+  <script type="module">
+    // Firebase config
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getFirestore, collection, query, where, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBLCMX6K9QTTVKwGxWEsLLQHsQ7xRsct4w",
+      authDomain: "greenhands-24b5d.firebaseapp.com",
+      projectId: "greenhands-24b5d",
+      storageBucket: "greenhands-24b5d.firebasestorage.app",
+      messagingSenderId: "177020285871",
+      appId: "1:177020285871:web:30d2e4c394ed2e437cf55a"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    const issuesTable = document.getElementById("issuesTable");
+
+    function goBack() {
+      window.location.href = "public_features.html";
+    }
+
+    onAuthStateChanged(auth, async (user) => {
+      if (user) {
+        const q = query(collection(db, "issues"), where("userId", "==", user.uid));
+        const querySnapshot = await getDocs(q);
+
+        if (querySnapshot.empty) {
+          issuesTable.innerHTML = "<tr><td colspan='2'>No issues raised.</td></tr>";
+          return;
+        }
+
+        querySnapshot.forEach((doc) => {
+          const issue = doc.data();
+          const row = document.createElement("tr");
+          row.innerHTML = `
+            <td>${issue.description}</td>
+            <td><span class="status ${issue.status.toLowerCase()}">${issue.status}</span></td>
+          `;
+          issuesTable.appendChild(row);
+        });
+      } else {
+        window.location.href = "login.html";
+      }
+    });
+  </script>
+
+</body>
+</html>

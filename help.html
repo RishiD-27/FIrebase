@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Help - Green Hands</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Playfair Display;
+      color: #065f15;
+    }
+    body {
+      background-color: #f0ffe6;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .header {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px 30px;
+      background-color: #065f15;
+    }
+    .header img {
+      width: 30px;
+    }
+    .header nav a {
+      margin: 0 15px;
+      text-decoration: none;
+      color: white;
+      font-weight: bold;
+    }
+    .container {
+      width: 80%;
+      background: white;
+      padding: 40px;
+      box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.1);
+      border-radius: 10px;
+      margin-top: 50px;
+    }
+    h1 {
+      color: aliceblue;
+      font-size: 48px;
+      font-weight: bold;
+      text-align: center;
+      background-color: #4CAF50;
+    }
+    p {
+      font-size: 18px;
+      line-height: 1.6;
+      color: #065f15;
+      text-align: center;
+    }
+    .contact-info {
+      font-size: 20px;
+      font-weight: bold;
+      text-align: center;
+      margin-top: 20px;
+    }
+    .feedback-box {
+      border: 1px solid rgb(1, 51, 16);
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-top: 20px;
+    }
+    textarea {
+      width: 80%;
+      height: 100px;
+      border: 1px solid rgb(2, 50, 15);
+      margin-top: 10px;
+      padding: 10px;
+    }
+    button {
+      background-color: #4CAF50;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      font-size: 16px;
+      cursor: pointer;
+      margin-top: 10px;
+      border-radius: 5px;
+    }
+    .footer {
+      width: 100%;
+      padding: 15px;
+      text-align: center;
+      background-color: #065f15;
+      color: white;
+      font-size: 16px;
+      font-weight: bold;
+      margin-top: auto;
+    }
+    .footer p {
+      color: #ffffff;
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div>
+      <img src="https://cdn.glitch.global/72840485-b170-4921-9538-4f264a243571/WhatsApp%20Image%202025-01-26%20at%2018.38.02_aac0eebb.jpg?v=1740732705397" alt="Logo">
+    </div>
+    <nav>
+      <a href="main.html">Home</a>
+      <a href="about.html">About Us</a>
+      <a href="help.html">Help</a>
+    </nav>
+  </header>
+
+  <div class="container">
+    <h1>Help & Support</h1>
+    <br>
+    <p>If you need any assistance, feel free to reach out to us.</p>
+    <div class="contact-info">
+      <p>Contact now: +91 12345 67890</p>
+      <p>Email us: greenhands@gmail.com</p>
+    </div>
+    <div class="feedback-box">
+      <label for="feedback">Feedback:</label>
+      <textarea id="feedback" placeholder="Write your feedback here..."></textarea>
+      <button id="submitBtn">Submit</button>
+      <p id="message" style="color: green; font-weight: bold; text-align: center; margin-top: 10px;"></p>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <p>&copy; 2025 Green Hands. All rights reserved.</p>
+  </footer>
+
+  <!-- Firebase -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBLCMX6K9QTTVKwGxWEsLLQHsQ7xRsct4w",
+      authDomain: "greenhands-24b5d.firebaseapp.com",
+      projectId: "greenhands-24b5d",
+      storageBucket: "greenhands-24b5d.appspot.com",
+      messagingSenderId: "177020285871",
+      appId: "1:177020285871:web:30d2e4c394ed2e437cf55a"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    document.getElementById("submitBtn").addEventListener("click", async () => {
+      const feedback = document.getElementById("feedback").value.trim();
+
+      if (!feedback) {
+        alert("Please enter your feedback before submitting.");
+        return;
+      }
+
+      try {
+        await addDoc(collection(db, "feedbacks"), {
+          text: feedback,
+          createdAt: serverTimestamp()
+        });
+        document.getElementById("message").innerText = "Thank you for your feedback!";
+        document.getElementById("feedback").value = "";
+      } catch (error) {
+        console.error("Error saving feedback: ", error);
+        alert("Something went wrong. Please try again.");
+      }
+    });
+  </script>
+</body>
+</html>

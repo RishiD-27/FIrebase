@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>View Public Issues</title>
+  <style>
+    /* Your existing styles retained */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Playfair Display;
+    }
+    body {
+      background-color: #f4fff0;
+      padding: 20px;
+    }
+    h1 {
+      text-align: center;
+      color: #2e7d32;
+      margin-bottom: 20px;
+    }
+    .container {
+      max-width: 800px;
+      margin: auto;
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.2);
+    }
+    .issue {
+      border-bottom: 1px solid #ddd;
+      padding: 15px;
+    }
+    .issue h3 {
+      color: #1b5e20;
+    }
+    .status {
+      font-weight: bold;
+      color: #ff9800;
+    }
+    .resolved {
+      color: green;
+    }
+    .update-btn {
+      background: #4CAF50;
+      color: white;
+      border: none;
+      padding: 8px;
+      border-radius: 5px;
+      cursor: pointer;
+      margin-top: 5px;
+    }
+    .update-btn:hover {
+      background: #388e3c;
+    }
+    .back-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #4CAF50;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 5px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 20px;
+      width: fit-content;
+    }
+    .back-btn:hover {
+      background: #388e3c;
+    }
+    .back-btn svg {
+      margin-right: 8px;
+    }
+    .back-container {
+      display: flex;
+      justify-content: center;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>📋 Public Issues Reported</h1>
+
+  <div class="container" id="issuesContainer">
+    <p>Loading issues...</p>
+  </div>
+
+  <div class="back-container">
+    <button class="back-btn" onclick="goBack()">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+        <path d="M15 6L9 12L15 18" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      Back to Dashboard
+    </button>
+  </div>
+
+  <!-- Firebase SDK -->
+  <script type="module">
+    // Firebase imports
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getFirestore, collection, getDocs, doc, updateDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    // Config
+    const firebaseConfig = {
+      apiKey: "AIzaSyBLCMX6K9QTTVKwGxWEsLLQHsQ7xRsct4w",
+      authDomain: "greenhands-24b5d.firebaseapp.com",
+      projectId: "greenhands-24b5d",
+      storageBucket: "greenhands-24b5d.appspot.com",
+      messagingSenderId: "177020285871",
+      appId: "1:177020285871:web:30d2e4c394ed2e437cf55a"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    async function loadIssues() {
+      const issuesContainer = document.getElementById("issuesContainer");
+      issuesContainer.innerHTML = "<p>Loading...</p>";
+
+      const querySnapshot = await getDocs(collection(db, "public_issues"));
+
+      if (querySnapshot.empty) {
+        issuesContainer.innerHTML = "<p>No issues have been raised yet.</p>";
+        return;
+      }
+
+      issuesContainer.innerHTML = "";
+
+      querySnapshot.forEach((docSnap) => {
+        const issue = docSnap.data();
+        const issueDiv = document.createElement("div");
+        issueDiv.classList.add("issue");
+
+        issueDiv.innerHTML = `
+          <h3>🔹 ${issue.title}</h3>
+          <p>${issue.description}</p>
+          <p><strong>Status:</strong> <span class="status">${issue.status}</span></p>
+          <button class="update-btn" onclick="updateStatus('${docSnap.id}', 'In Progress')">Mark as In Progress</button>
+          <button class="update-btn" onclick="updateStatus('${docSnap.id}', 'Resolved')">Mark as Resolved</button>
+        `;
+
+        issuesContainer.appendChild(issueDiv);
+      });
+    }
+
+    window.updateStatus = async function (docId, newStatus) {
+      const issueRef = doc(db, "public_issues", docId);
+      await updateDoc(issueRef, { status: newStatus });
+      loadIssues();
+    };
+
+    function goBack() {
+      window.location.href = "munci_features.html";
+    }
+
+    window.onload = loadIssues;
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Municipality Officer Portal</title>
+  <style>
+    /* Same styles retained */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Playfair Display;
+    }
+    body {
+      background-color: #f0ffe6;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+    h1 {
+      color: #065f15;
+      margin-bottom: 20px;
+      font-size: 24px;
+      font-weight: bold;
+    }
+    .container {
+      background: white;
+      padding: 30px;
+      box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.1);
+      border-radius: 10px;
+      width: 350px;
+      text-align: center;
+    }
+    h2 {
+      color: #065f15;
+      margin-bottom: 20px;
+    }
+    .input-box {
+      margin-bottom: 15px;
+      position: relative;
+    }
+    input {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #065f15;
+      border-radius: 5px;
+      font-size: 16px;
+    }
+    .toggle-password {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      cursor: pointer;
+      font-size: 14px;
+      color: #065f15;
+    }
+    button {
+      background-color: #4CAF50;
+      color: white;
+      border: none;
+      padding: 10px;
+      width: 100%;
+      font-size: 16px;
+      cursor: pointer;
+      border-radius: 5px;
+      margin-top: 10px;
+    }
+    .error {
+      color: red;
+      font-size: 14px;
+      margin-top: 5px;
+    }
+    .toggle-form {
+      margin-top: 10px;
+      color: #065f15;
+      cursor: pointer;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <h1>You are logging into Municipality Officer Portal</h1>
+
+  <div class="container" id="loginForm">
+    <h2>Officer Login</h2>
+    <div class="input-box">
+      <input type="email" id="loginEmail" placeholder="Enter Email" />
+    </div>
+    <div class="input-box">
+      <input type="password" id="loginPassword" placeholder="Enter Password" />
+      <span class="toggle-password" onclick="togglePassword('loginPassword')">Show</span>
+    </div>
+    <button onclick="login()">Login</button>
+    <p class="error" id="loginError"></p>
+    <p class="toggle-form" onclick="showSignup()">New here? Signup</p>
+    <p class="toggle-form" onclick="forgotPassword()">Forgot Password?</p>
+  </div>
+
+  <div class="container" id="signupForm" style="display: none;">
+    <h2>Officer Signup</h2>
+    <div class="input-box">
+      <input type="email" id="signupEmail" placeholder="Enter Email" />
+    </div>
+    <div class="input-box">
+      <input type="password" id="signupPassword" placeholder="Create Password" />
+      <span class="toggle-password" onclick="togglePassword('signupPassword')">Show</span>
+    </div>
+    <div class="input-box">
+      <input type="password" id="confirmPassword" placeholder="Confirm Password" />
+    </div>
+    <div class="input-box">
+      <input type="text" id="idProof" placeholder="Enter ID Proof Number" />
+    </div>
+    <button onclick="signup()">Signup</button>
+    <p class="error" id="signupError"></p>
+    <p class="toggle-form" onclick="showLogin()">Already have an account? Login</p>
+  </div>
+
+  <!-- Firebase JS SDK -->
+  <script type="module">
+    // Firebase Config
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getAuth,
+      createUserWithEmailAndPassword,
+      signInWithEmailAndPassword,
+      sendPasswordResetEmail
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBLCMX6K9QTTVKwGxWEsLLQHsQ7xRsct4w",
+      authDomain: "greenhands-24b5d.firebaseapp.com",
+      projectId: "greenhands-24b5d",
+      storageBucket: "greenhands-24b5d.appspot.com",
+      messagingSenderId: "177020285871",
+      appId: "1:177020285871:web:30d2e4c394ed2e437cf55a"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+
+    window.togglePassword = function(fieldId) {
+      const field = document.getElementById(fieldId);
+      field.type = field.type === "password" ? "text" : "password";
+    };
+
+    window.showSignup = function() {
+      document.getElementById("loginForm").style.display = "none";
+      document.getElementById("signupForm").style.display = "block";
+    };
+
+    window.showLogin = function() {
+      document.getElementById("signupForm").style.display = "none";
+      document.getElementById("loginForm").style.display = "block";
+    };
+
+    window.signup = function() {
+      const email = document.getElementById("signupEmail").value.trim();
+      const password = document.getElementById("signupPassword").value.trim();
+      const confirmPassword = document.getElementById("confirmPassword").value.trim();
+      const idProof = document.getElementById("idProof").value.trim();
+      const error = document.getElementById("signupError");
+
+      error.innerText = "";
+
+      if (!email || !password || !confirmPassword || !idProof) {
+        error.innerText = "All fields are required.";
+        return;
+      }
+      if (password !== confirmPassword) {
+        error.innerText = "Passwords do not match.";
+        return;
+      }
+
+      createUserWithEmailAndPassword(auth, email, password)
+        .then(() => {
+          alert("Signup successful! Please login.");
+          showLogin();
+        })
+        .catch((err) => {
+          error.innerText = err.message;
+        });
+    };
+
+    window.login = function () {
+      const email = document.getElementById("loginEmail").value.trim();
+      const password = document.getElementById("loginPassword").value.trim();
+      const error = document.getElementById("loginError");
+
+      error.innerText = "";
+
+      if (!email || !password) {
+        error.innerText = "Please enter both email and password.";
+        return;
+      }
+
+      signInWithEmailAndPassword(auth, email, password)
+        .then(() => {
+          alert("Login successful!");
+          window.location.href = "munci_features.html";
+        })
+        .catch((err) => {
+          error.innerText = "Invalid email or password.";
+        });
+    };
+
+    window.forgotPassword = function () {
+      const email = document.getElementById("loginEmail").value.trim();
+      const error = document.getElementById("loginError");
+
+      if (!email) {
+        error.innerText = "Please enter your email to reset password.";
+        return;
+      }
+
+      sendPasswordResetEmail(auth, email)
+        .then(() => {
+          alert("Password reset email sent.");
+        })
+        .catch((err) => {
+          error.innerText = "Failed to send reset email.";
+        });
+    };
+  </script>
+</body>
+</html>

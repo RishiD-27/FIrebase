@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Feedback</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background-color: #e6fff5;
+      padding: 20px;
+      text-align: center;
+    }
+    h2 {
+      color: #006644;
+    }
+    .container {
+      max-width: 800px;
+      margin: auto;
+      background: #ffffff;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    table {
+      width: 100%;
+      margin-top: 20px;
+      border-collapse: collapse;
+    }
+    th, td {
+      padding: 12px;
+      border: 1px solid #ccc;
+    }
+    th {
+      background-color: #28a745;
+      color: white;
+    }
+    textarea {
+      width: 100%;
+      padding: 8px;
+      margin-top: 6px;
+      resize: vertical;
+    }
+    button {
+      margin-top: 8px;
+      padding: 8px 16px;
+      background-color: #28a745;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    button:hover {
+      background-color: #218838;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h2>Feedback for Resolved Issues</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Issue Description</th>
+          <th>Feedback</th>
+        </tr>
+      </thead>
+      <tbody id="issuesTable">
+        <tr><td colspan="2">Loading issues...</td></tr>
+      </tbody>
+    </table>
+    <br>
+    <button onclick="goBack()">Back</button>
+  </div>
+
+  <!-- Firebase SDKs -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js"></script>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyBLCMX6K9QTTVKwGxWEsLLQHsQ7xRsct4w",
+      authDomain: "greenhands-24b5d.firebaseapp.com",
+      projectId: "greenhands-24b5d",
+      storageBucket: "greenhands-24b5d.firebasestorage.app",
+      messagingSenderId: "177020285871",
+      appId: "1:177020285871:web:30d2e4c394ed2e437cf55a"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+  </script>
+
+  <script>
+    async function loadResolvedIssues() {
+      const user = auth.currentUser;
+      if (!user) {
+        alert("Please login first.");
+        window.location.href = "login.html";
+        return;
+      }
+
+      const email = user.email;
+      const table = document.getElementById("issuesTable");
+      table.innerHTML = "";
+
+      try {
+        const querySnapshot = await db.collection("issues")
+          .where("username", "==", email)
+          .where("status", "==", "Resolved")
+          .get();
+
+        if (querySnapshot.empty) {
+          table.innerHTML = "<tr><td colspan='2'>No resolved issues found.</td></tr>";
+          return;
+        }
+
+        let index = 0;
+        querySnapshot.forEach(doc => {
+          const issue = doc.data();
+          const row = document.createElement("tr");
+          row.innerHTML = `
+            <td>${issue.description}</td>
+            <td>
+              <textarea id="feedback-${index}" placeholder="Enter your feedback here...">${issue.feedback || ''}</textarea>
+              <button onclick="submitFeedback('${doc.id}', ${index})">Submit</button>
+            </td>
+          `;
+          table.appendChild(row);
+          index++;
+        });
+      } catch (error) {
+        console.error("Error fetching issues:", error);
+        table.innerHTML = "<tr><td colspan='2'>Failed to load issues.</td></tr>";
+      }
+    }
+
+    async function submitFeedback(issueId, index) {
+      const feedbackText = document.getElementById(`feedback-${index}`).value.trim();
+      if (!feedbackText) {
+        alert("Please enter feedback.");
+        return;
+      }
+
+      try {
+        await db.collection("issues").doc(issueId).update({ feedback: feedbackText });
+        alert("Feedback submitted successfully.");
+      } catch (error) {
+        console.error("Error updating feedback:", error);
+        alert("Failed to submit feedback.");
+      }
+    }
+
+    function goBack() {
+      window.location.href = "public_features.html";
+    }
+
+    auth.onAuthStateChanged(user => {
+      if (user) loadResolvedIssues();
+      else window.location.href = "login.html";
+    });
+  </script>
+
+</body>
+</html>

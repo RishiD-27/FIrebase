@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Public Service Portal</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Playfair Display', serif;
+    }
+    body {
+      background: linear-gradient(135deg, #d4edda, #f0fff4);
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      color: #2e7d32;
+    }
+    .container {
+      background: rgba(255, 255, 255, 0.9);
+      padding: 40px;
+      border-radius: 15px;
+      width: 90%;
+      max-width: 600px;
+      box-shadow: 0px 4px 15px rgba(0, 0, 0, 0.2);
+    }
+    h1 {
+      margin-bottom: 20px;
+      font-size: 28px;
+      color: #1b5e20;
+    }
+    .btn {
+      display: block;
+      width: 100%;
+      padding: 15px;
+      margin: 10px 0;
+      font-size: 18px;
+      font-weight: bold;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    .btn-raise { background: #81c784; }
+    .btn-raise:hover { background: #66bb6a; }
+
+    .btn-track { background: #aed581; }
+    .btn-track:hover { background: #9ccc65; }
+
+    .btn-feedback { background: #c5e1a5; color: #1b5e20; }
+    .btn-feedback:hover { background: #aed581; }
+
+    .back-container {
+      display: flex;
+      justify-content: center;
+      margin-top: 15px;
+    }
+    .back-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #4CAF50;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 5px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    .back-btn:hover {
+      background: #388e3c;
+    }
+    .back-btn svg {
+      margin-right: 8px;
+    }
+  </style>
+
+  <!-- Firebase scripts -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js"></script>
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyBLCMX6K9QTTVKwGxWEsLLQHsQ7xRsct4w",
+      authDomain: "greenhands-24b5d.firebaseapp.com",
+      projectId: "greenhands-24b5d",
+      storageBucket: "greenhands-24b5d.firebasestorage.app",
+      messagingSenderId: "177020285871",
+      appId: "1:177020285871:web:30d2e4c394ed2e437cf55a"
+    };
+    firebase.initializeApp(firebaseConfig);
+  </script>
+</head>
+<body>
+
+  <div class="container">
+    <h1>🌍 Welcome to Public Service Portal</h1>
+    <button class="btn btn-raise" onclick="location.href='raise_issue.html'">📢 Raise an Issue</button>
+    <button class="btn btn-track" onclick="location.href='tracking.html'">🔍 Track Your Issue</button>
+    <button class="btn btn-feedback" onclick="location.href='feedback.html'">💬 Provide Feedback</button>
+
+    <div class="back-container">
+      <button class="back-btn" onclick="location.href='login.html'">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M15 6L9 12L15 18" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        Back to Login
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // Check Firebase Auth state
+    firebase.auth().onAuthStateChanged((user) => {
+      if (!user) {
+        alert("Please login to access the portal.");
+        window.location.href = "login.html";
+      }
+    });
+  </script>
+
+</body>
+</html>
